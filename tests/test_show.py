@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import json
 import re
+import shutil
 from pathlib import Path
 
 from capital_reconcile.cli import main
@@ -68,6 +70,18 @@ def test_show_missing_reports_returns_one(tmp_path: Path, capsys) -> None:
     rc = show(tmp_path)
     assert rc == 1
     assert "no ingest summary" in capsys.readouterr().out
+
+
+def test_show_cannot_borrow_another_month_or_a_fixture(tmp_path, capsys):
+    old = REPORTS / "2026-M06.fixture.parquet"
+    shutil.copyfile(old, tmp_path / old.name)
+    path = tmp_path / "2026-M11-ingest-summary.jsonl"
+    path.write_text(json.dumps({"month": "2026-11", "source": "operator"}), encoding="utf-8")
+    assert show(tmp_path) == 1
+    assert "no matching parquet for 2026-11" in capsys.readouterr().out
+    shutil.copyfile(old, tmp_path / "2026-M11.fixture.parquet")
+    assert show(tmp_path) == 1
+    assert "headline:" not in capsys.readouterr().out
 
 
 def test_readme_show_sample_matches_show_output(capsys) -> None:

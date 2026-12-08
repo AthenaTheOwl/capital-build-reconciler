@@ -29,6 +29,9 @@ if SRC.is_dir() and str(SRC) not in sys.path:
 # rate-limit-pressure ranker the CLI `ingest` and `show` verbs drive.
 from capital_reconcile.ingest.helicone import normalize as _normalize  # noqa: E402
 from capital_reconcile.show import (  # noqa: E402
+    FIXTURE_NOTE,
+    is_fixture,
+    resolve_parquet,
     interval_label,
     pressure_interval,
     region_rows as _region_rows,
@@ -47,14 +50,9 @@ def load_summary() -> tuple[dict, str] | tuple[None, None]:
 
 
 def load_events(summary: dict) -> list[dict]:
-    month = summary.get("month", "")
-    stamp = month.replace("-0", "-M0").replace("-1", "-M1") if month else ""
-    candidate = REPORTS / f"{stamp}.fixture.parquet"
-    if not candidate.is_file():
-        parquets = sorted(REPORTS.glob("*.parquet"))
-        if not parquets:
-            return []
-        candidate = parquets[-1]
+    candidate = resolve_parquet(summary, REPORTS)
+    if candidate is None:
+        return []
     return pq.read_table(candidate).to_pylist()
 
 
@@ -93,7 +91,7 @@ def region_rows(events: list[dict]) -> list[dict]:
 st.set_page_config(page_title="capital-build-reconciler - build telemetry", layout="wide")
 st.title("capital-build-reconciler")
 st.caption(
-    "personal LLM-inference telemetry: observed service pressure by region. "
+    "LLM-inference telemetry: observed service pressure by region. "
     "429s alone do not establish physical supply constraints."
 )
 
@@ -104,12 +102,14 @@ if summary is None:
 
 events = load_events(summary)
 if not events:
-    st.warning("no normalized parquet found under reports/*.parquet")
+    st.warning(f"No matching telemetry parquet for {summary.get('month', '?')}.")
     st.stop()
 
 rows = region_rows(events)
 
 st.subheader(f"{summary.get('provider', '?')} build telemetry - {summary.get('month', '?')}")
+if is_fixture(summary):
+    st.caption(FIXTURE_NOTE)
 
 c1, c2, c3 = st.columns(3)
 c1.metric("calls", f"{summary.get('records', len(events)):,}")

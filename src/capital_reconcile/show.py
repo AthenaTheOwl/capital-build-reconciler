@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from pathlib import Path
 
 import pyarrow.parquet as pq
@@ -50,20 +51,22 @@ def latest_summary(reports_dir: Path) -> Path | None:
     return files[-1] if files else None
 
 
-def _resolve_parquet(summary: dict, reports_dir: Path) -> Path | None:
-    """Pick the parquet that goes with this summary.
+FIXTURE_NOTE = "Illustrative fixture telemetry. Counts come from sample input."
 
-    Prefer a sibling ``*.fixture.parquet`` for the same month; otherwise
-    fall back to the most recent parquet under reports/.
-    """
-    month = summary.get("month", "")
-    stamp = month.replace("-0", "-M0").replace("-1", "-M1") if month else ""
-    for name in (f"{stamp}.fixture.parquet",):
-        candidate = reports_dir / name
-        if candidate.is_file():
-            return candidate
-    parquets = sorted(reports_dir.glob("*.parquet"))
-    return parquets[-1] if parquets else None
+
+def is_fixture(summary: dict) -> bool:
+    source = str(summary.get("source", "")).replace("\\", "/")
+    return source.startswith("tests/fixtures/") or source == "fixture"
+
+
+def resolve_parquet(summary: dict, reports_dir: Path) -> Path | None:
+    month = str(summary.get("month", ""))
+    if not re.fullmatch(r"[0-9]{4}-(0[1-9]|1[0-2])", month):
+        return None
+    stamp = month.replace("-", "-M")
+    suffix = ".fixture.parquet" if is_fixture(summary) else ".parquet"
+    candidate = reports_dir / (stamp + suffix)
+    return candidate if candidate.is_file() else None
 
 
 def region_rows(events: list[dict]) -> list[dict]:
@@ -115,6 +118,8 @@ def render(summary: dict, events: list[dict], stem: str) -> str:
     lines.append(
         f"capital-build-reconciler - {provider} build telemetry, {month} ({stem})"
     )
+    if is_fixture(summary):
+        lines.append(FIXTURE_NOTE)
     lines.append(
         f"{summary.get('records', len(events))} call(s) across "
         f"{len(rows)} region(s), ranked by rate-limit pressure (429s / calls)\n"
@@ -170,9 +175,9 @@ def show(reports_dir: Path | None = None) -> int:
     summary = json.loads(
         summary_path.read_text(encoding="utf-8").splitlines()[0]
     )
-    parquet_path = _resolve_parquet(summary, reports_dir)
+    parquet_path = resolve_parquet(summary, reports_dir)
     if parquet_path is None or not parquet_path.is_file():
-        print(f"show: no parquet found under {reports_dir} to read telemetry from")
+        print(f"show: no matching parquet for {summary.get('month', '?')} under {reports_dir}")
         return 1
     events = pq.read_table(parquet_path).to_pylist()
     print(render(summary, events, summary_path.stem))

@@ -20,6 +20,8 @@ logs.
 
 ## Try it
 
+The public dataset ends with the June 2026 three-call fixture. As of December 8 there is no subsequent operator sample in the release. Anthropic distinguishes account rate limits (429) from temporary service overload (529). Neither identifies a physical supply constraint. [Claude API error definitions](https://platform.claude.com/docs/en/api/errors)
+
 Print the committed month's telemetry, ranked by rate-limit pressure. No args,
 read-only, offline:
 
@@ -29,6 +31,7 @@ python -m capital_reconcile show
 
 ```
 capital-build-reconciler - anthropic build telemetry, 2026-06 (2026-M06-ingest-summary)
+Illustrative fixture telemetry. Counts come from sample input.
 3 call(s) across 2 region(s), ranked by rate-limit pressure (429s / calls)
 
 region       calls  429s rl_pressure  95% interval avg_latency   cost_usd  models
