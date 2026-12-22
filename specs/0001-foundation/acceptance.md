@@ -1,4 +1,4 @@
-# Acceptance — v0 Foundation
+# Acceptance: v0 Foundation
 
 "v0 done" means the repo can ingest one month of Helicone-style
 telemetry, emit a draft memo whose YAML front-matter validates against
@@ -31,17 +31,17 @@ python -m capital_reconcile validate \
 - `python scripts/validate_schemas.py capital_reconcile/2026-M06.md`
   exits 0.
 - `python scripts/validate_pillars.py capital_reconcile/2026-M06.md`
-  exits 0 — every non-ABSTAIN verdict has at least two evidence refs,
+  exits 0: every non-ABSTAIN verdict has at least two evidence refs,
   at least one of them independent of this repo's telemetry and prior
   memos (R-CBR-003, R-CBR-011).
 
 ## Artifacts that must exist
 
-- `capital_reconcile/2026-M06.md` — one real, hand-edited monthly memo
+- `capital_reconcile/2026-M06.md`: one real, hand-edited monthly memo
   for June 2026. This is the proof.
-- `decisions/DEC-CBR-001-pillar-set.md` — one architectural decision
+- `decisions/DEC-CBR-001-pillar-set.md`: one architectural decision
   record naming the six pillars and why they are the right cut.
-- `data/normalized/2026-06.parquet` — one normalized month of
+- `data/normalized/2026-06.parquet`: one normalized month of
   telemetry, included or symlinked so the validator can reproduce.
 
 ## Out of scope for v0

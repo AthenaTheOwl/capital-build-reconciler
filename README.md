@@ -6,8 +6,8 @@ observed rate-limit pressure and its sampling uncertainty. The reason for the
 
 ## What it does
 
-The reconciler collapses a month of inference telemetry — calls, 429s, latency,
-cost per region — into a ranked table with 95% Wilson intervals. Rate limits can
+The reconciler collapses a month of inference telemetry (calls, 429s, latency,
+cost per region) into a ranked table with 95% Wilson intervals. Rate limits can
 reflect account quotas, request bursts, or service policy; the logs alone cannot
 identify a foundry, packaging, or memory constraint. Physical-supply attribution
 therefore reads ABSTAIN until independently sourced evidence supports it.
@@ -50,7 +50,7 @@ uncertainty larger. See [the attribution protocol](docs/telemetry-attribution.md
 
 A one-page Streamlit reader for the committed monthly telemetry: the per-region
 table ranked by rate-limit pressure, three top-line metrics, a filter for
-rate-limited regions, and the headline callout. It reads `reports/` directly —
+rate-limited regions, and the headline callout. It reads `reports/` directly:
 no network, no secrets.
 
 Run locally:
@@ -91,9 +91,9 @@ Sibling repos in the investing-decision spine, working the same six pillars from
 different angles:
 
 - [thesis-pillar-tracker](https://github.com/AthenaTheOwl/thesis-pillar-tracker)
-  — holds the standing thesis each pillar is scored against.
+  which holds the standing thesis each pillar is scored against.
 - [earnings-pillar-diff](https://github.com/AthenaTheOwl/earnings-pillar-diff)
-  — reads the same pillars off the public earnings calls, the kind of
+  which reads the same pillars off the public earnings calls, the kind of
   independent evidence this repo needs before it ties rate-limit pressure to a
   pillar.
 

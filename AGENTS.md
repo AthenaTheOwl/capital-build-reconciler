@@ -1,4 +1,4 @@
-# AGENTS.md — capital-build-reconciler
+# AGENTS.md: capital-build-reconciler
 
 Operating contract for AI agents (Claude, Codex, Cursor) working in
 this repo. Conventions match the rest of the AthenaTheOwl portfolio so

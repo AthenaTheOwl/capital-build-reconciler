@@ -42,7 +42,7 @@ Telemetry without a typed shape rots. Get the schema and the ingester
 landed first so every later PR has somewhere typed to write.
 
 The voice_lint and validate_schemas scripts are copies of the
-canonical templates from `trace-to-eval-harness` — same checks, same
+canonical templates from `trace-to-eval-harness`: same checks, same
 banned-word list, same JSON-schema runner. Bringing them in early
 means the README and the AGENTS.md text in this very repo already
 pass the gates by the end of PR 0002.
