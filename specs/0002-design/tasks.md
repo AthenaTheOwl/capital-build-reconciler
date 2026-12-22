@@ -1,4 +1,4 @@
-# Tasks - v0.1 Data Report
+# Tasks: v0.1 Data Report
 
 ## PR 0002 follow-up patch
 
